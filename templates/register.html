@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Registration</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="login-container">
+    <h2>Account Registration</h2>
+
+    <div class="message-box">
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <p class="flash-message" style="color: #d9534f;">{{ message }}</p>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+    </div>
+
+    <form method="POST">
+        <div class="form-group">
+            <label>Full Name:</label>
+            <input type="text" name="full_name" required>
+        </div>
+        <div class="form-group">
+            <label>Email Address:</label>
+            <input type="email" name="email" required>
+        </div>
+        <div class="form-group">
+            <label>Username (Login):</label>
+            <input type="text" name="username" required>
+        </div>
+        <div class="form-group">
+            <label>Password:</label>
+            <input type="password" name="password" required>
+            <small style="color: #666; font-size: 12px;">* Min 8 chars, 1 uppercase, 1 lowercase, 1 number.</small>
+        </div>
+        <button type="submit" id="scan-btn">Register</button>
+    </form>
+    <div style="margin-top: 15px; text-align: center;">
+        <a href="/login">Already have an account? Login</a><br><br>
+        <a href="/">← Back to Scanner</a>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Database Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="nav-bar">
+    <div><strong>Saved Investigations</strong></div>
+    <div>
+        <a href="/">← Back to Scanner</a>
+    </div>
+</div>
+
+<div class="message-box">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+          <p class="flash-message">{{ message }}</p>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+</div>
+
+<div class="results-box">
+    <h2>All Saved Anomalies (Total: {{ records|length }})</h2>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Hash</th>
+                    <th>Time</th>
+                    <th>Input Count</th>
+                    <th>Output Count</th>
+                    <th>Input Total USD</th>
+                    <th>Output Total USD</th>
+                    <th>Fee USD</th>
+                    <th>Fee Percent</th>
+                    <th>Scan Type</th>
+                    {% if session.get('role') == 'admin' %}
+                        <th>Action</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in records %}
+                <tr>
+                    <td>{{ row['hash'] }}</td>
+                    <td>{{ row['time'] }}</td>
+                    <td>{{ row['input_count'] }}</td>
+                    <td>{{ row['output_count'] }}</td>
+                    <td>{{ "{:,.2f}".format(row['input_total_usd']) }}</td>
+                    <td>{{ "{:,.2f}".format(row['output_total_usd']) }}</td>
+                    <td>{{ "{:,.2f}".format(row['fee_usd']) }}</td>
+                    <td>{{ "{:,.4f}".format(row['fee_percent']) }}</td>
+                    <td>{{ row['scan_type'] }}</td>
+
+                    {% if session.get('role') == 'admin' %}
+                    <td>
+                        <button type="button" class="btn-delete" onclick="openDeleteModal('{{ row['hash'] }}')">Delete</button>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="customDeleteModal" class="custom-modal">
+    <div class="custom-modal-content">
+        <h3>Confirm Deletion</h3>
+        <p>Are you sure you want to completely remove this transaction from the database? This action cannot be undone.</p>
+        <form id="modalDeleteForm" method="POST" action="">
+            <button type="button" class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+            <button type="submit" class="btn-delete">Yes, Delete</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openDeleteModal(txHash) {
+        // Змінюємо посилання куди піде форма, підставляючи конкретний хеш
+        document.getElementById('modalDeleteForm').action = '/delete/' + txHash;
+        // Показуємо вікно
+        document.getElementById('customDeleteModal').style.display = 'flex';
+    }
+
+    function closeDeleteModal() {
+        // Ховаємо вікно
+        document.getElementById('customDeleteModal').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>

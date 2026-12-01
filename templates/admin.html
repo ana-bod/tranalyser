@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="nav-bar">
+    <div><strong>Admin Control Panel</strong></div>
+    <div><a href="/">← Back to Scanner</a></div>
+    <a href="/admin/logs">Audit Logs</a>
+</div>
+
+<div class="message-box">
+    {% with messages = get_flashed_messages() %}{% if messages %}{% for msg in messages %}<p class="flash-message">{{ msg }}</p>{% endfor %}{% endif %}{% endwith %}
+</div>
+
+<div class="results-box">
+    <h2>User Management</h2>
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th><th>Username</th><th>Full Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u[0] }}</td><td>{{ u[1] }}</td><td>{{ u[2] }}</td><td>{{ u[3] }}</td><td>{{ u[4] }}</td>
+                    <td style="color: {% if u[5] == 'approved' %}green{% else %}orange{% endif %}; font-weight:bold;">{{ u[5] }}</td>
+                    <td>
+                        {% if u[5] == 'pending' %}
+                        <form action="{{ url_for('approve_user', user_id=u[0]) }}" method="POST" style="display:inline;">
+                            <button type="submit" style="background:green; color:white; border:none; padding:5px; cursor:pointer;">Approve</button>
+                        </form>
+                        {% endif %}
+                        {% if session['user_id'] != u[0] %}
+                        <form action="{{ url_for('delete_user', user_id=u[0]) }}" method="POST" style="display:inline;">
+                            <button type="submit" class="btn-delete">Delete</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

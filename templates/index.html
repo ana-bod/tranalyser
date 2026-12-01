@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Suspicious Activity Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="nav-bar">
+    <div><strong>Blockchain Anomaly Detection</strong></div>
+    <div>
+        {% if session.get('user_id') %}
+            <span>Logged in as: {{ session['username'] }} ({{ session['role'] }})</span>
+            <a href="/dashboard">Database Dashboard</a>
+            {% if session.get('role') == 'admin' %}
+                <a href="/admin">Admin Panel</a>
+            {% endif %}
+            <a href="/profile">Profile Info</a>
+            <form action="{{ url_for('logout') }}" method="GET" style="display: inline;">
+                <button type="submit" style="color: #ffcccc;">Logout</button>
+            </form>
+        {% else %}
+            <a href="/login">Login</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="message-box">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+          <p class="flash-message">{{ message }}</p>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+</div>
+
+<div class="upload-box">
+    <form method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+            <label for="dataset">Upload Block Dataset(.tsv/.csv/.txt):</label>
+            <input type="file" id="dataset" name="dataset" accept=".tsv,.csv,.txt" required>
+        </div>
+        <div class="form-group">
+            <label for="scan_type">Select Threat Model:</label>
+            <select id="scan_type" name="scan_type">
+                <option value="micro">Transit / Peeling Chains (Vol $1k-$20k, In/Out ≤ 2, Fee > $50)</option>
+                <option value="whale">High-Volume Consolidation (Vol > $100k, Outputs ≤ 5)</option>
+            </select>
+        </div>
+        <button type="submit" id="scan-btn">Scan</button>
+    </form>
+</div>
+
+{% if table %}
+<div class="results-box">
+    <h2>Found: {{ count }} anomalies</h2>
+
+    {% if session.get('user_id') %}
+        <form action="/save" method="POST">
+            <button type="submit" id="save-btn">Save to Database</button>
+        </form>
+    {% else %}
+        <p style="color: #666; font-style: italic;">Log in to save these results to the database.</p>
+    {% endif %}
+
+    <div class="table-container">
+        {{ table | safe }}
+    </div>
+</div>
+{% endif %}
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
